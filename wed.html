@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lấy Mã</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+```
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: 'Inter', sans-serif;
+}
+
+/* ── CANVAS NỀN ── */
+#space-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* ── NỘI DUNG ── */
+.scene {
+  position: relative;
+  z-index: 10;
+  width: 100%; height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.8rem;
+}
+
+/* tiêu đề */
+.title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 0 30px rgba(120,180,255,0.6), 0 0 60px rgba(80,130,255,0.3);
+  animation: titlePulse 4s ease-in-out infinite;
+  text-align: center;
+  padding: 0 1rem;
+}
+@keyframes titlePulse {
+  0%,100% { text-shadow: 0 0 30px rgba(120,180,255,0.6), 0 0 60px rgba(80,130,255,0.3); }
+  50%      { text-shadow: 0 0 50px rgba(160,210,255,0.9), 0 0 100px rgba(100,160,255,0.5); }
+}
+
+/* sub */
+.subtitle {
+  font-size: 0.9rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(180,210,255,0.55);
+  font-weight: 300;
+  text-align: center;
+}
+
+/* ── BUTTON ── */
+.btn-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+/* vòng xoay bên ngoài */
+.btn-ring {
+  position: absolute;
+  inset: -10px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  background: conic-gradient(from 0deg, rgba(100,180,255,0.8), rgba(180,100,255,0.8), rgba(100,230,200,0.8), rgba(100,180,255,0.8)) border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  animation: ringRotate 3s linear infinite;
+  pointer-events: none;
+}
+@keyframes ringRotate { to { transform: rotate(360deg); } }
+
+/* glow hào quang */
+.btn-glow {
+  position: absolute;
+  inset: -20px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse, rgba(100,160,255,0.25) 0%, transparent 70%);
+  animation: glowPulse 2.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes glowPulse {
+  0%,100% { opacity: 0.7; transform: scale(1); }
+  50%      { opacity: 1;   transform: scale(1.12); }
+}
+
+/* button chính */
+.btn-main {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.1rem 3rem;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff;
+  text-decoration: none;
+
+  background: linear-gradient(135deg,
+    rgba(30,60,120,0.9) 0%,
+    rgba(50,30,100,0.9) 50%,
+    rgba(20,80,140,0.9) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.15),
+    inset 0 -1px 0 rgba(0,0,0,0.3),
+    0 8px 32px rgba(80,130,255,0.35),
+    0 0 0 1px rgba(120,180,255,0.2);
+
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* shimmer sweep */
+.btn-main::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,0.12), transparent);
+  transition: left 0.5s ease;
+}
+.btn-main:hover::before { left: 160%; }
+
+.btn-main:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.2),
+    inset 0 -1px 0 rgba(0,0,0,0.3),
+    0 16px 50px rgba(80,150,255,0.55),
+    0 0 0 1px rgba(150,200,255,0.35),
+    0 0 60px rgba(100,160,255,0.2);
+  filter: brightness(1.15);
+}
+
+.btn-main:active {
+  transform: translateY(-1px) scale(1.01);
+}
+
+/* icon rocket */
+.btn-icon {
+  font-size: 1.15rem;
+  display: inline-block;
+  animation: rocketFloat 2s ease-in-out infinite;
+}
+@keyframes rocketFloat {
+  0%,100% { transform: translateY(0) rotate(-45deg); }
+  50%      { transform: translateY(-3px) rotate(-45deg); }
+}
+
+/* hạt sao nhỏ bắn ra khi hover */
+.btn-particles {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* ── FLOATING PLANETS ── */
+.planet {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+}
+.planet-1 {
+  width: 180px; height: 180px;
+  background: radial-gradient(circle at 35% 35%, #8b6fff, #3b1f8c 60%, #1a0d44);
+  box-shadow: inset -20px -15px 40px rgba(0,0,0,0.5), 0 0 60px rgba(100,60,200,0.3);
+  top: 8%; right: 8%;
+  animation: floatPlanet 8s ease-in-out infinite;
+}
+.planet-1::after {
+  content: '';
+  position: absolute;
+  width: 240px; height: 40px;
+  border: 2px solid rgba(160,120,255,0.25);
+  border-radius: 50%;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) rotateX(70deg);
+}
+.planet-2 {
+  width: 90px; height: 90px;
+  background: radial-gradient(circle at 30% 30%, #ff9966, #cc4400 60%, #661100);
+  box-shadow: inset -10px -8px 20px rgba(0,0,0,0.5), 0 0 30px rgba(255,100,30,0.25);
+  bottom: 12%; left: 6%;
+  animation: floatPlanet 6s 1s ease-in-out infinite;
+}
+@keyframes floatPlanet {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-18px); }
+}
+
+/* ── SHOOTING STAR ── */
+.shooting-star {
+  position: fixed;
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: #fff;
+  pointer-events: none;
+  z-index: 3;
+}
+.shooting-star::after {
+  content: '';
+  position: absolute;
+  right: 3px; top: 50%;
+  transform: translateY(-50%);
+  width: 120px; height: 1px;
+  background: linear-gradient(to left, rgba(255,255,255,0.8), transparent);
+}
+```
+
+  </style>
+</head>
+<body>
+
+<canvas id="space-canvas"></canvas>
+
+<!-- Planets -->
+
+<div class="planet planet-1"></div>
+<div class="planet planet-2"></div>
+
+<div class="scene">
+  <div>
+    <p class="subtitle">— Khám phá ngay —</p>
+  </div>
+
+  <h1 class="title">Nhận Mã Của Bạn</h1>
+
+  <!-- BUTTON -->
+
+  <div class="btn-wrapper">
+    <div class="btn-glow"></div>
+    <div class="btn-ring"></div>
+    <a
+      href="https://link4m.com/aUnJ0"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn-main"
+      id="mainBtn"
+    >
+      <span class="btn-icon">🚀</span>
+      Lấy Mã Ngay
+    </a>
+  </div>
+
+  <p class="subtitle" style="font-size:0.75rem;margin-top:-1rem">Nhấn để mở liên kết</p>
+</div>
+
+<script>
+/* ═══════════════════════════════
+   🌌 STAR FIELD CANVAS
+═══════════════════════════════ */
+const canvas = document.getElementById('space-canvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', () => { resize(); createStars(); });
+
+// Stars
+let stars = [];
+function createStars() {
+  stars = [];
+  const count = Math.floor((canvas.width * canvas.height) / 3000);
+  for (let i = 0; i < count; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.5 + 0.2,
+      alpha: Math.random(),
+      speed: Math.random() * 0.005 + 0.002,
+      twinkleOffset: Math.random() * Math.PI * 2,
+    });
+  }
+}
+createStars();
+
+// Nebula gradient
+function drawNebula() {
+  // deep space base
+  const bg = ctx.createRadialGradient(
+    canvas.width*0.5, canvas.height*0.5, 0,
+    canvas.width*0.5, canvas.height*0.5, canvas.width*0.9
+  );
+  bg.addColorStop(0,   '#060818');
+  bg.addColorStop(0.5, '#04061a');
+  bg.addColorStop(1,   '#020410');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // nebula blob 1 – blue
+  const n1 = ctx.createRadialGradient(
+    canvas.width*0.2, canvas.height*0.3, 0,
+    canvas.width*0.2, canvas.height*0.3, canvas.width*0.45
+  );
+  n1.addColorStop(0,   'rgba(40,80,200,0.18)');
+  n1.addColorStop(0.5, 'rgba(20,50,150,0.08)');
+  n1.addColorStop(1,   'transparent');
+  ctx.fillStyle = n1;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // nebula blob 2 – purple
+  const n2 = ctx.createRadialGradient(
+    canvas.width*0.75, canvas.height*0.6, 0,
+    canvas.width*0.75, canvas.height*0.6, canvas.width*0.4
+  );
+  n2.addColorStop(0,   'rgba(100,40,180,0.15)');
+  n2.addColorStop(0.5, 'rgba(70,20,130,0.07)');
+  n2.addColorStop(1,   'transparent');
+  ctx.fillStyle = n2;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // nebula blob 3 – teal
+  const n3 = ctx.createRadialGradient(
+    canvas.width*0.5, canvas.height*0.85, 0,
+    canvas.width*0.5, canvas.height*0.85, canvas.width*0.35
+  );
+  n3.addColorStop(0,   'rgba(0,100,120,0.12)');
+  n3.addColorStop(1,   'transparent');
+  ctx.fillStyle = n3;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+
+let t = 0;
+function drawStars() {
+  stars.forEach(s => {
+    const flicker = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * s.speed * 60 + s.twinkleOffset));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(255,255,255,${flicker * 0.9})`;
+    ctx.fill();
+
+    // tiny cross glow for brighter stars
+    if (s.r > 1.1) {
+      ctx.strokeStyle = `rgba(200,220,255,${flicker * 0.3})`;
+      ctx.lineWidth = 0.5;
+      const sz = s.r * 4;
+      ctx.beginPath();
+      ctx.moveTo(s.x - sz, s.y); ctx.lineTo(s.x + sz, s.y);
+      ctx.moveTo(s.x, s.y - sz); ctx.lineTo(s.x, s.y + sz);
+      ctx.stroke();
+    }
+  });
+}
+
+// Shooting stars
+let shooters = [];
+function spawnShooter() {
+  shooters.push({
+    x: Math.random() * canvas.width * 0.7,
+    y: Math.random() * canvas.height * 0.4,
+    vx: 6 + Math.random() * 5,
+    vy: 2 + Math.random() * 3,
+    life: 1,
+  });
+}
+setInterval(spawnShooter, 2800);
+
+function drawShooters() {
+  shooters = shooters.filter(s => s.life > 0);
+  shooters.forEach(s => {
+    ctx.save();
+    const grad = ctx.createLinearGradient(s.x - s.vx*14, s.y - s.vy*14, s.x, s.y);
+    grad.addColorStop(0, 'transparent');
+    grad.addColorStop(1, `rgba(255,255,255,${s.life * 0.9})`);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(s.x - s.vx*14, s.y - s.vy*14);
+    ctx.lineTo(s.x, s.y);
+    ctx.stroke();
+    ctx.restore();
+    s.x += s.vx;
+    s.y += s.vy;
+    s.life -= 0.025;
+  });
+}
+
+function loop() {
+  t += 0.016;
+  drawNebula();
+  drawStars();
+  drawShooters();
+  requestAnimationFrame(loop);
+}
+loop();
+
+/* ═══════════════════════════════
+   ✨ BUTTON PARTICLE BURST
+═══════════════════════════════ */
+const btn = document.getElementById('mainBtn');
+btn.addEventListener('click', (e) => {
+  spawnBurst(e.clientX, e.clientY);
+});
+
+function spawnBurst(cx, cy) {
+  for (let i = 0; i < 20; i++) {
+    const el = document.createElement('div');
+    const angle = (i / 20) * Math.PI * 2;
+    const dist  = 60 + Math.random() * 60;
+    const size  = 3 + Math.random() * 4;
+    const colors = ['#7ab4ff','#b47aff','#7affd4','#ffffff','#ffda7a'];
+    el.style.cssText = `
+      position:fixed;
+      left:${cx}px; top:${cy}px;
+      width:${size}px; height:${size}px;
+      border-radius:50%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      pointer-events:none;
+      z-index:9999;
+      transform:translate(-50%,-50%);
+      transition: transform 0.6s ease-out, opacity 0.6s ease-out;
+    `;
+    document.body.appendChild(el);
+    requestAnimationFrame(() => {
+      el.style.transform = `translate(calc(-50% + ${Math.cos(angle)*dist}px), calc(-50% + ${Math.sin(angle)*dist}px))`;
+      el.style.opacity = '0';
+    });
+    setTimeout(() => el.remove(), 700);
+  }
+}
+</script>
+
+</body>
+</html>
